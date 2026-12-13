@@ -1230,3 +1230,47 @@ select:focus {
   font-size: 13.5px;
   line-height: 1.62;
 }
+
+/* 전체 계산기·가이드 목록 */
+.foot-more {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 24px;
+  font-size: 0.9rem;
+}
+
+.foot-more h2 {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--gray);
+  font-weight: 700;
+}
+
+.foot-more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+}
+
+.foot-more ul:last-child {
+  margin-bottom: 0;
+}
+
+.foot-more a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.foot-more a:hover {
+  color: var(--blue-strong);
+}
+
+/* 사례 표: 첫 열 줄바꿈 */
+table.case-table th[scope="row"] {
+  white-space: normal;
+  min-width: 6.5em;
+}

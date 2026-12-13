@@ -448,6 +448,89 @@
     </div>
   </section>
 
+  <!-- 조건별 사례 -->
+  <section class="wrap section" id="cases" aria-labelledby="cases-title">
+    <h2 id="cases-title">연봉 4,800만원, 비과세와 부양가족에 따라</h2>
+    <p class="section-lede">
+      연봉을 4,800만원(월 400만원)으로 고정하고 비과세액과 부양가족 수만 바꿔 계산한 결과입니다.
+      2026년 요율과 국세청 근로소득 간이세액표를 그대로 적용했습니다.
+    </p>
+    <div class="table-wrap">
+      <table class="data-table case-table" data-cases="net-pay">
+        <thead>
+          <tr>
+            <th scope="col">조건</th>
+            <th scope="col">월 과세급여</th>
+            <th scope="col">4대보험</th>
+            <th scope="col">소득세+지방세</th>
+            <th scope="col">월 실수령액</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-case='{"monthlyGross":4000000,"nonTaxable":0,"dependents":0,"children":0}'>
+            <th scope="row">비과세 없음, 부양가족 0명</th>
+            <td data-out="monthlyTaxable">4,000,000원</td>
+            <td data-out="insuranceTotal">388,690원</td>
+            <td data-out="taxTotal">215,550원</td>
+            <td data-out="netMonthly">3,395,760원</td>
+          </tr>
+          <tr data-case='{"monthlyGross":4000000,"nonTaxable":200000,"dependents":0,"children":0}'>
+            <th scope="row">식대 20만원 비과세, 부양가족 0명</th>
+            <td data-out="monthlyTaxable">3,800,000원</td>
+            <td data-out="insuranceTotal">369,260원</td>
+            <td data-out="taxTotal">186,180원</td>
+            <td data-out="netMonthly">3,444,560원</td>
+          </tr>
+          <tr data-case='{"monthlyGross":4000000,"nonTaxable":200000,"dependents":1,"children":1}'>
+            <th scope="row">식대 20만원, 배우자와 자녀 1명</th>
+            <td data-out="monthlyTaxable">3,800,000원</td>
+            <td data-out="insuranceTotal">369,260원</td>
+            <td data-out="taxTotal">132,620원</td>
+            <td data-out="netMonthly">3,498,120원</td>
+          </tr>
+          <tr data-case='{"monthlyGross":4000000,"nonTaxable":200000,"dependents":3,"children":2}'>
+            <th scope="row">식대 20만원, 배우자와 자녀 2명</th>
+            <td data-out="monthlyTaxable">3,800,000원</td>
+            <td data-out="insuranceTotal">369,260원</td>
+            <td data-out="taxTotal">31,600원</td>
+            <td data-out="netMonthly">3,599,140원</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">
+      월 과세급여는 세전 급여에서 비과세액을 뺀 금액입니다. 4대보험료와 소득세는 모두 이 금액을 기준으로 매깁니다.
+      지방소득세는 소득세의 10%입니다.
+    </p>
+
+    <div class="basis-grid" style="margin-top:22px">
+      <div class="basis-card">
+        <h3>비과세 식대 20만원이 만드는 차이</h3>
+        <p>
+          같은 월 400만원이라도 식대 20만원을 비과세로 받으면 과세급여가 380만원으로 줄어 월 48,800원이 더 남습니다.
+          4대보험료가 19,430원(388,690원 → 369,260원), 소득세와 지방소득세가 29,370원(215,550원 → 186,180원) 줄어든 결과입니다.
+          비과세 한도는 식대 월 20만원, 차량지원금 월 20만원, 자녀 보육수당 월 10만원처럼 항목마다 따로 정해져 있습니다.
+        </p>
+      </div>
+      <div class="basis-card">
+        <h3>부양가족과 자녀가 만드는 차이</h3>
+        <p>
+          간이세액표는 본인을 포함한 공제대상가족수로 세액을 찾습니다. 배우자 1명을 올리면 표의 두 번째 칸이 되고,
+          자녀가 있으면 자녀 수별 금액(1명 20,830원, 2명 45,830원)을 한 번 더 빼 줍니다.
+          배우자와 자녀 1명을 올리면 소득세와 지방소득세가 53,560원 줄어 3,498,120원이 되고,
+          배우자와 자녀 2명이면 154,580원이 줄어 월 실수령액이 3,599,140원까지 올라갑니다.
+        </p>
+      </div>
+    </div>
+
+    <p class="fine">
+      적용 기준일 2026년 12월 13일(요율은 2026년 11월 28일 확인분과 같음). 국민연금 근로자 4.75%(기준소득월액 41만~659만원),
+      건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%와 국세청 「근로소득 간이세액표」(소득세법 시행령 별표 2, 개정 2026. 2. 27.)를 적용했습니다.
+      여기서 나오는 소득세는 매달 원천징수되는 금액이고, 연말정산에서 카드·의료비·교육비 공제를 더 받으면 돌려받는 금액이 달라집니다.
+      그 차이는 <a href="/calc/tax-refund/">연말정산 환급액 계산기</a>에서 확인할 수 있습니다.
+    </p>
+  </section>
+
   <!-- 광고 1 -->
   <aside class="ad-slot wrap" aria-label="광고">
     <div class="ad-inner">
@@ -634,9 +717,31 @@
       <li><a href="/calc/weekly-holiday/">주휴수당 계산기</a></li>
       <li><a href="/calc/loan/">대출 이자 계산기</a></li>
     </ul>
+    <p class="fine">4대보험과 소득세가 어떻게 빠지는지는 <a href="/guides/net-pay-2026.html">실수령액 가이드</a>에 정리해 두었습니다.</p>
     <p class="fine">필요한 계산기가 있다면 <a href="about.html">소개·문의</a>로 알려 주세요. 요청이 많은 순서로 만듭니다.</p>
   </section>
 </main>
+
+<nav class="foot-more wrap" aria-label="전체 계산기와 가이드">
+  <h2>계산기</h2>
+  <ul>
+    <li><a href="/salary-calc/">실수령액·퇴직금</a></li>
+    <li><a href="/calc/tax-refund/">연말정산 환급액</a></li>
+    <li><a href="/calc/car-tax/">자동차세</a></li>
+    <li><a href="/calc/unemployment/">실업급여</a></li>
+    <li><a href="/calc/weekly-holiday/">주휴수당</a></li>
+    <li><a href="/calc/loan/">대출 이자</a></li>
+  </ul>
+  <h2>가이드</h2>
+  <ul>
+    <li><a href="/guides/year-end-tax-refund.html">연말정산 환급액 늘리는 순서</a></li>
+    <li><a href="/guides/net-pay-2026.html">실수령액은 어떻게 정해지나</a></li>
+    <li><a href="/guides/car-tax-2026.html">자동차세 2기분과 연납</a></li>
+    <li><a href="/guides/unemployment-benefit.html">실업급여 조건과 신청</a></li>
+    <li><a href="/guides/weekly-holiday-pay.html">주휴수당 계산법</a></li>
+    <li><a href="/guides/loan-repayment.html">대출 상환 방식</a></li>
+  </ul>
+</nav>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">

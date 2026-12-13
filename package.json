@@ -4,6 +4,6 @@
   "private": true,
   "description": "생활 계산소 - 2026 실수령액·퇴직금·연차수당 계산기 (계산 엔진 단위 테스트용)",
   "scripts": {
-    "test": "node tests/salary.test.js"
+    "test": "node tests/salary.test.js && node tests/pages.test.js"
   }
 }
