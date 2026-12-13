@@ -181,7 +181,49 @@ var sev = Calc.severance({
 });
 check('근속일수', sev.workDays, 1826);
 check('1년 이상 지급 대상', sev.eligible, true);
-checkNear('퇴직금(±1,000원)', sev.severancePay, 3000000 * 3 / 92 * 30 * (1826 / 365), 1000);
+check('평균임금 산정기간 92일(2025-10-01~2025-12-31)', sev.windowDays, 92);
+check('1일 평균임금(3개월 900만 ÷ 92일)', Math.round(sev.averageDailyWageBeforeAdjust), 97826);
+check('1일 통상임금(300만 ÷ 209 × 8)', sev.ordinaryDailyWage, 114832);
+check('평균임금이 통상임금보다 작아 통상임금 적용', sev.usedOrdinaryWage, true);
+checkNear('퇴직금 = 통상임금 × 30 × 근속', sev.severancePay, 114832 * 30 * (1826 / 365), 1);
+
+// 사용자가 지적한 예시: 2025-03-01 입사, 2026-03-01 퇴직, 월 300만원
+var sevCase = Calc.severance({
+  startDate: '2025-03-01',
+  endDate: '2026-03-01',
+  monthlyWage: 3000000
+});
+check('3월 1일 퇴직이면 산정기간은 90일(2025-12-01~2026-02-28)', sevCase.windowDays, 90);
+check('1일 평균임금 100,000원', Math.round(sevCase.averageDailyWageBeforeAdjust), 100000);
+check('퇴직금 3,444,960원(344만원)', sevCase.severancePay, 3444960);
+
+// 고용노동부 퇴직금 계산기 예제(2017-09-16 퇴직, 92일, 평균임금 88,641원)와 같은 일수·금액인지
+var sevMoel = Calc.severance({
+  startDate: '2017-06-01',
+  endDate: '2017-09-16',
+  monthlyWage: 2360000,
+  annualBonus: 4000000,
+  annualLeavePay: 300000
+});
+check('고용노동부 예제 산정기간 92일', sevMoel.windowDays, 92);
+check('고용노동부 예제 1일 평균임금 88,641원', Math.round(sevMoel.averageDailyWageBeforeAdjust), 88641);
+
+// 상여금이 많아 평균임금이 통상임금보다 크면 평균임금을 그대로 쓴다
+var sevBonus = Calc.severance({
+  startDate: '2025-03-01',
+  endDate: '2026-03-01',
+  monthlyWage: 3000000,
+  annualBonus: 12000000
+});
+check('상여 1,200만원이면 평균임금이 더 큼', sevBonus.usedOrdinaryWage, false);
+check('퇴직금 4,000,000원(1일 133,333원 × 30)', sevBonus.severancePay, 4000000);
+
+// 월말 퇴직도 달력 3개월로 센다(2월 28일~5월 30일 92일)
+check('5월 31일 퇴직이면 92일', Calc.severance({ startDate: '2024-01-01', endDate: '2026-05-31', monthlyWage: 3000000 }).windowDays, 92);
+
+// 근속 3개월 미만이면 그 기간 전체를 산정기간으로 본다(근로기준법 제2조제1항제6호 후단)
+var sevTiny = Calc.severance({ startDate: '2026-01-01', endDate: '2026-03-01', monthlyWage: 3000000 });
+check('3개월 미만 근속은 입사일부터 센다', sevTiny.windowDays, 59);
 
 var sevShort = Calc.severance({ startDate: '2026-01-01', endDate: '2026-04-01', monthlyWage: 3000000 });
 check('1년 미만 지급 대상 아님', sevShort.eligible, false);

@@ -339,6 +339,7 @@
 
     setText('sev-result', result.valid ? won(result.severancePay) : '0');
     setText('sev-avg', result.valid ? won(Math.round(result.averageDailyWage)) : '0');
+    setText('sev-ord', result.valid ? won(result.ordinaryDailyWage) : '0');
     setText('sev-days', result.valid ? nf.format(result.workDays) : '0');
     setText('sev-years', result.valid ? (result.workDays / 365).toFixed(2) : '0');
     setText('sev-window', result.valid ? nf.format(result.windowDays) : '0');
@@ -353,8 +354,14 @@
         '계속근로기간이 <b>1년 미만</b>(365일 미만)이라 법정 퇴직금 지급 대상이 아닙니다. ' +
         '그래도 참고 금액은 위와 같습니다.';
     } else {
-      note.innerHTML =
-        '1일 평균임금 <b>' + won(Math.round(result.averageDailyWage)) + '</b>원 × 30일 × ' +
+      var applied = Math.round(result.averageDailyWage);
+      var noteText = '';
+      if (result.usedOrdinaryWage) {
+        noteText = '<b>1일 통상임금 ' + won(result.ordinaryDailyWage) + '</b>원이 1일 평균임금 '
+          + won(Math.round(result.averageDailyWageBeforeAdjust)) + '원보다 많아 통상임금을 기준으로 계산했습니다(근로기준법 제2조 제2항). ';
+      }
+      note.innerHTML = noteText +
+        '1일 평균임금 <b>' + won(applied) + '</b>원 × 30일 × ' +
         '(' + nf.format(result.workDays) + '일 ÷ 365) = <b>' + won(result.severancePay) + '</b>원';
     }
   }

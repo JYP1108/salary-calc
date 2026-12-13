@@ -259,8 +259,10 @@
    *  - startDate: 입사일 'YYYY-MM-DD'
    *  - endDate: 퇴직일(마지막 근무일의 다음 날)
    *  - monthlyWage: 최근 3개월 기준 월 임금 총액(세전, 기본급+정기수당)
+   *  - monthlyOrdinaryWage: 월 통상임금(선택). 비우면 monthlyWage와 같다고 본다.
    *  - annualBonus: 연간 상여금 총액
    *  - annualLeavePay: 연간 연차수당 총액
+   *  - hoursPerDay: 1일 소정근로시간(기본 8시간)
    */
   function severance(opts) {
     var o = opts || {};
@@ -275,6 +277,9 @@
       windowDays: 0,
       windowWage: 0,
       averageDailyWage: 0,
+      averageDailyWageBeforeAdjust: 0,
+      ordinaryDailyWage: 0,
+      usedOrdinaryWage: false,
       severancePay: 0
     };
 
@@ -290,16 +295,38 @@
     var monthlyWage = Math.max(0, toNumber(o.monthlyWage));
     var annualBonus = Math.max(0, toNumber(o.annualBonus));
     var annualLeavePay = Math.max(0, toNumber(o.annualLeavePay));
+    var hoursPerDay = clamp(toNumber(o.hoursPerDay) || 8, 1, 24);
 
     var workDays = diffDays(start, end);
-    // 평균임금 산정기간: 퇴직일 전날부터 소급해 3개월
+    // 평균임금 산정기간(근로기준법 제2조제1항제6호): 퇴직일 전 3개월.
+    // 퇴직일에서 3개월을 거슬러 올라간 날부터 퇴직일 전날까지라 총일수는 89~92일이 된다.
+    //  예) 퇴직일 2017-09-16 → 2017-06-16~2017-09-15, 92일 (고용노동부 퇴직금 계산기 예제)
+    //  주의: '퇴직일 전날'에서 3개월을 빼면 3월 1일 퇴직처럼 월말에서 하루씩 밀린다.
     var windowEnd = new Date(end.getTime() - 86400000);
-    var windowStart = new Date(addMonths(windowEnd, -3).getTime() + 86400000);
+    var windowStart = addMonths(end, -3);
+    var fullWindowDays = diffDays(windowStart, windowEnd) + 1;
+    // 근로기준법 제2조제1항제6호 후단: 취업 후 3개월 미만이면 그 기간 전체를 산정기간으로 본다.
+    var shortTenure = windowStart < start;
+    if (shortTenure) windowStart = start;
     var windowDays = diffDays(windowStart, windowEnd) + 1;
 
-    // 월 임금이 일정하다고 볼 때 3개월 임금총액 = 월 임금 × 3 (+ 상여·연차수당의 3/12)
+    // 월 임금이 일정하다고 볼 때 임금총액 = 월 임금 × 3 (+ 상여·연차수당의 3/12).
+    // 3개월을 채 못 채운 근속이면 실제 산정기간 비율만큼 덜어 낸다.
     var windowWage = monthlyWage * 3 + annualBonus * (3 / 12) + annualLeavePay * (3 / 12);
-    var averageDailyWage = windowDays > 0 ? windowWage / windowDays : 0;
+    if (shortTenure && fullWindowDays > 0) windowWage = windowWage * (windowDays / fullWindowDays);
+
+    var averageDailyWageBeforeAdjust = windowDays > 0 ? windowWage / windowDays : 0;
+
+    // 근로기준법 제2조제2항: 평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 한다.
+    // 1일 통상임금 = 월 통상임금 ÷ 월 소정근로시간(209시간) × 1일 소정근로시간(8시간)
+    var ordinaryMonthlyWage = o.monthlyOrdinaryWage === undefined || o.monthlyOrdinaryWage === null || o.monthlyOrdinaryWage === ''
+      ? monthlyWage
+      : Math.max(0, toNumber(o.monthlyOrdinaryWage));
+    var ordinaryHourlyWage = Math.round(ordinaryMonthlyWage / LIMITS.monthlyHours);
+    var ordinaryDailyWage = ordinaryHourlyWage * hoursPerDay;
+
+    var usedOrdinaryWage = averageDailyWageBeforeAdjust < ordinaryDailyWage;
+    var averageDailyWage = usedOrdinaryWage ? ordinaryDailyWage : averageDailyWageBeforeAdjust;
     var severancePay = averageDailyWage * 30 * (workDays / 365);
 
     result.valid = true;
@@ -308,6 +335,9 @@
     result.windowDays = windowDays;
     result.windowWage = windowWage;
     result.averageDailyWage = averageDailyWage;
+    result.averageDailyWageBeforeAdjust = averageDailyWageBeforeAdjust;
+    result.ordinaryDailyWage = ordinaryDailyWage;
+    result.usedOrdinaryWage = usedOrdinaryWage;
     result.severancePay = Math.floor(severancePay);
     result.eligible = workDays >= 365;
     if (!result.eligible) {
