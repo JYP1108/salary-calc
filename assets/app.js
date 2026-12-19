@@ -123,7 +123,7 @@
     nonTaxable: 200000,
     dependents: 0,
     children: 0,
-    ratesKey: '2026'
+    payMonth: '2026-07'
   };
 
   var annualInput = $('annual-input');
@@ -138,7 +138,7 @@
   }
 
   function renderNet() {
-    var rates = C.RATES[state.ratesKey] || C.RATES_2026;
+    var rates = C.ratesForPayMonth(state.payMonth) || C.RATES_2026;
     var result = C.netPay({
       monthlyGross: currentMonthlyGross(),
       nonTaxable: state.nonTaxable,
@@ -147,6 +147,7 @@
       rates: rates
     });
 
+    setText('net-period', rates.period);
     setText('net-pay', won(result.netMonthly));
     setText('net-pay-annual', won(result.netAnnual));
     setText('deduct-total', won(result.totalDeduction));
@@ -177,15 +178,13 @@
       if (bar) bar.style.width = Math.max(1.5, (item[1] / max) * 100).toFixed(1) + '%';
     });
 
-    var note = $('net-note');
-    if (note) {
-      var pensionNote =
-        ins.pensionBase > 0 && currentMonthlyGross() - state.nonTaxable > 6590000
-          ? ' 국민연금은 기준소득월액 상한 659만원까지만 부과됩니다.'
-          : '';
-      note.innerHTML =
-        '4대보험료 합계 <b id="ins-total">' + won(ins.total) + '</b>원 · 근로자 본인 부담분 기준' + pensionNote;
+    var pensionNote = '';
+    if (ins.pensionBase > 0 && result.monthlyTaxable > rates.pension.maxBase) {
+      pensionNote = ' · 국민연금 기준소득월액 상한 ' + won(rates.pension.maxBase) + '원 적용';
+    } else if (ins.pensionBase > 0 && result.monthlyTaxable < rates.pension.minBase) {
+      pensionNote = ' · 국민연금 기준소득월액 하한 ' + won(rates.pension.minBase) + '원 적용';
     }
+    setText('net-pension-note', pensionNote);
   }
 
   function renderTable() {
@@ -193,7 +192,7 @@
       nonTaxable: state.nonTaxable,
       dependents: state.dependents,
       children: state.children,
-      rates: C.RATES[state.ratesKey] || C.RATES_2026
+      rates: C.ratesForPayMonth(state.payMonth) || C.RATES_2026
     });
     var body = $('table-body');
     if (!body) return;
@@ -303,15 +302,15 @@
     });
   }
 
-  var ratesSelect = $('rates-year');
+  var ratesSelect = $('pay-period');
   if (ratesSelect) {
     ratesSelect.addEventListener('change', function () {
-      state.ratesKey = ratesSelect.value;
-      var hint = $('rates-year-hint');
-      var rates = C.RATES[state.ratesKey];
+      state.payMonth = ratesSelect.value;
+      var hint = $('pay-period-hint');
+      var rates = C.ratesForPayMonth(state.payMonth);
       if (hint && rates) hint.textContent = rates.note;
       if (annualRange) {
-        annualRange.min = state.ratesKey === '2027' ? 2000 : 1800;
+        annualRange.min = state.payMonth === '2027-01' ? 2000 : 1800;
       }
       renderNet();
       renderTable();
@@ -325,19 +324,32 @@
   var sevWage = $('sev-wage');
   var sevBonus = $('sev-bonus');
   var sevLeavePay = $('sev-leavepay');
+  var sevHours = $('sev-hours');
+  var sevMinutes = $('sev-minutes');
+  var sevPattern = $('sev-pattern');
 
   if (sevEnd && !sevEnd.value) sevEnd.value = todayISO();
 
   function renderSeverance() {
+    var weeklyMinutes;
+    if (sevHours.value !== '' && sevMinutes.value !== '' && sevHours.validity.valid && sevMinutes.validity.valid && sevPattern.value !== 'variable') {
+      weeklyMinutes = Number(sevHours.value) * 60 + Number(sevMinutes.value);
+    }
     var result = C.severance({
       startDate: sevStart ? sevStart.value : '',
       endDate: sevEnd ? sevEnd.value : '',
       monthlyWage: num(sevWage),
       annualBonus: num(sevBonus),
-      annualLeavePay: num(sevLeavePay)
+      annualLeavePay: num(sevLeavePay),
+      weeklyMinutes: weeklyMinutes,
+      workPattern: sevPattern.value
     });
 
-    setText('sev-result', result.valid ? won(result.severancePay) : '0');
+    setText('sev-status', result.eligible === null ? '판정 불가' : result.eligible ? '계속근로 1년·주 15시간 요건 충족' : '법정 지급 대상 아님');
+    $('sev-amount').hidden = !result.amountAvailable;
+    $('sev-breakdown').hidden = !result.amountAvailable;
+    setText('sev-period', sevStart.value && sevEnd.value ? sevStart.value + ' ~ ' + sevEnd.value + ' (퇴직일 제외)' : '입사일과 퇴직일을 입력해 주세요.');
+    setText('sev-result', result.amountAvailable ? won(result.severancePay) : '');
     setText('sev-avg', result.valid ? won(Math.round(result.averageDailyWage)) : '0');
     setText('sev-ord', result.valid ? won(result.ordinaryDailyWage) : '0');
     setText('sev-days', result.valid ? nf.format(result.workDays) : '0');
@@ -347,12 +359,8 @@
 
     var note = $('sev-note');
     if (!note) return;
-    if (!result.valid) {
-      note.textContent = result.reason || '입사일과 퇴직일을 입력해 주세요.';
-    } else if (!result.eligible) {
-      note.innerHTML =
-        '계속근로기간이 <b>1년 미만</b>(365일 미만)이라 법정 퇴직금 지급 대상이 아닙니다. ' +
-        '그래도 참고 금액은 위와 같습니다.';
+    if (!result.amountAvailable) {
+      note.textContent = result.reason;
     } else {
       var applied = Math.round(result.averageDailyWage);
       var noteText = '';
@@ -366,7 +374,7 @@
     }
   }
 
-  [sevStart, sevEnd, sevWage, sevBonus, sevLeavePay].forEach(function (el) {
+  [sevStart, sevEnd, sevWage, sevBonus, sevLeavePay, sevHours, sevMinutes, sevPattern].forEach(function (el) {
     if (!el) return;
     if (el.type === 'text') {
       bindMoneyInput(el, 9, renderSeverance);
@@ -411,6 +419,7 @@
       hoursPerDay: lvHours ? Number(lvHours.value) : 8
     });
 
+    setText('lv-period', lvStart.value && lvRef.value ? lvStart.value + ' 입사 · ' + lvRef.value + ' 적용' : '입사일과 기준일을 입력해 주세요.');
     setText('lv-result', won(result.pay));
     setText('lv-unused', String(unused));
     setText('lv-hourly', won(Math.round(result.hourlyWage)));

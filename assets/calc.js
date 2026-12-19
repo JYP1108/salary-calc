@@ -3,7 +3,7 @@
  * 순수 함수만 담당합니다. DOM을 건드리지 않으므로 브라우저/테스트 양쪽에서 그대로 실행됩니다.
  *
  * 기준일: 2026년 11월 28일
- *  - 국민연금 9.5%(근로자 4.75%), 기준소득월액 하한 41만원·상한 659만원 (2026.7~2027.6)
+ *  - 국민연금 2026.1부터 9.5%(근로자 4.75%), 기준소득월액 2026.1~6: 40만~637만원, 2026.7~2027.6: 41만~659만원
  *  - 건강보험 7.19%(근로자 3.595%), 장기요양보험료 = 건강보험료 × 13.14% (2027년 13.90%)
  *  - 고용보험(실업급여) 1.8%(근로자 0.9%)
  *  - 소득세: 국세청 근로소득 간이세액표(소득세법 시행령 별표 2, 개정 2026. 2. 27.)를 그대로 적용
@@ -30,7 +30,8 @@
   var RATES_2026 = {
     key: '2026',
     label: '2026년',
-    note: '2026년 11월 기준 확정 요율',
+    note: '국민연금 근로자 4.75% · 기준소득월액 41만~659만원',
+    period: '2026년 7~12월',
     pension: { employee: 0.0475, total: 0.095, minBase: 410000, maxBase: 6590000 },
     health: { employee: 0.03595, total: 0.0719 },
     ltc: { ofHealth: 0.1314, ofWage: 0.009448 },
@@ -38,12 +39,20 @@
     minimumWage: { hourly: 10320, monthly: 2156880 }
   };
 
+  var RATES_2026_H1 = Object.assign({}, RATES_2026, {
+    key: '2026-h1',
+    note: '국민연금 근로자 4.75% · 기준소득월액 40만~637만원',
+    period: '2026년 1~6월',
+    pension: { employee: 0.0475, total: 0.095, minBase: 400000, maxBase: 6370000 }
+  });
+
   // 2027년: 국민연금 10%(근로자 5%)와 건강보험 7.19% 동결, 장기요양보험료율은 건강보험료의 13.90%
   // (2026. 10. 30. 장기요양위원회 의결 · 소득 대비 0.9994%)까지 반영했습니다. 고용보험은 2026년 요율로 가정합니다.
   var RATES_2027 = {
     key: '2027',
     label: '2027년(예정)',
-    note: '국민연금 5.0% · 장기요양 13.90% 반영, 고용보험은 2026년 요율로 가정',
+    note: '국민연금 5.0% · 기준소득월액 41만~659만원 · 고용보험은 2026년 요율로 가정',
+    period: '2027년 1~6월 (간이세액표는 2026년 표 사용)',
     pension: { employee: 0.05, total: 0.1, minBase: 410000, maxBase: 6590000 },
     health: { employee: 0.03595, total: 0.0719 },
     ltc: { ofHealth: 0.139, ofWage: 0.009994 },
@@ -51,7 +60,17 @@
     minimumWage: { hourly: 10700, monthly: 2236300 }
   };
 
-  var RATES = { '2026': RATES_2026, '2027': RATES_2027 };
+  var RATES = { '2026-h1': RATES_2026_H1, '2026': RATES_2026, '2027': RATES_2027 };
+
+  function ratesForPayMonth(value) {
+    if (typeof value !== 'string' || !/^20(?:26|27)-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?$/.test(value)) return null;
+    if (value.length > 7 && !parseDate(value)) return null;
+    var month = value.slice(0, 7);
+    if (month < '2026-07') return RATES_2026_H1;
+    if (month < '2027-01') return RATES_2026;
+    if (month < '2027-07') return RATES_2027;
+    return null;
+  }
 
   // 2026년 종합소득세율 (소득세법 제55조) — 간이세액표를 만들 때 쓰인 기준으로, 참고용입니다.
   var TAX_BRACKETS = [
@@ -237,7 +256,7 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value).trim());
     if (!m) return null;
     var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-    return isNaN(d.getTime()) ? null : d;
+    return isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== String(value).trim() ? null : d;
   }
 
   function addMonths(date, months) {
@@ -262,7 +281,8 @@
    *  - monthlyOrdinaryWage: 월 통상임금(선택). 비우면 monthlyWage와 같다고 본다.
    *  - annualBonus: 연간 상여금 총액
    *  - annualLeavePay: 연간 연차수당 총액
-   *  - hoursPerDay: 1일 소정근로시간(기본 8시간)
+   *  - weeklyMinutes: 일정한 주 소정근로시간(분). 미입력/변동 시 자격 판정 보류.
+   *  - workPattern: full-time(주 40시간·1일 8시간 고정)만 금액 산정.
    */
   function severance(opts) {
     var o = opts || {};
@@ -272,6 +292,8 @@
     var result = {
       valid: false,
       reason: '',
+      eligible: null,
+      amountAvailable: false,
       workDays: 0,
       workYears: 0,
       windowDays: 0,
@@ -280,7 +302,7 @@
       averageDailyWageBeforeAdjust: 0,
       ordinaryDailyWage: 0,
       usedOrdinaryWage: false,
-      severancePay: 0
+      severancePay: null
     };
 
     if (!start || !end) {
@@ -295,9 +317,30 @@
     var monthlyWage = Math.max(0, toNumber(o.monthlyWage));
     var annualBonus = Math.max(0, toNumber(o.annualBonus));
     var annualLeavePay = Math.max(0, toNumber(o.annualLeavePay));
-    var hoursPerDay = clamp(toNumber(o.hoursPerDay) || 8, 1, 24);
-
     var workDays = diffDays(start, end);
+    result.valid = true;
+    result.workDays = workDays;
+    result.workYears = workDays / 365;
+    if (end < addMonths(start, 12)) {
+      result.eligible = false;
+      result.reason = '계속근로기간이 1년 미만이라 법정 퇴직금 지급 대상이 아닙니다.';
+      return result;
+    }
+    if (!Number.isInteger(o.weeklyMinutes) || o.weeklyMinutes < 0 || o.weeklyMinutes > 7 * 24 * 60) {
+      result.reason = '주 소정근로시간을 확인해야 판정할 수 있습니다. 기간 중 계약시간이 바뀌었다면 4주 평균과 계속근로기간을 별도로 확인하세요.';
+      return result;
+    }
+    if (o.weeklyMinutes < 15 * 60) {
+      result.eligible = false;
+      result.reason = '4주 평균 주 소정근로시간이 15시간 미만이라 법정 퇴직금 지급 대상이 아닙니다.';
+      return result;
+    }
+    result.eligible = true;
+    if (o.weeklyMinutes !== 40 * 60 || o.workPattern !== 'full-time') {
+      result.reason = '계속근로 1년·주 15시간 요건을 충족합니다. 단시간·교대 등은 실제 약정 시간과 통상임금 확인이 필요해 여기서는 금액을 표시하지 않습니다.';
+      return result;
+    }
+    var hoursPerDay = 8;
     // 평균임금 산정기간(근로기준법 제2조제1항제6호): 퇴직일 전 3개월.
     // 퇴직일에서 3개월을 거슬러 올라간 날부터 퇴직일 전날까지라 총일수는 89~92일이 된다.
     //  예) 퇴직일 2017-09-16 → 2017-06-16~2017-09-15, 92일 (고용노동부 퇴직금 계산기 예제)
@@ -329,9 +372,7 @@
     var averageDailyWage = usedOrdinaryWage ? ordinaryDailyWage : averageDailyWageBeforeAdjust;
     var severancePay = averageDailyWage * 30 * (workDays / 365);
 
-    result.valid = true;
-    result.workDays = workDays;
-    result.workYears = workDays / 365;
+    result.amountAvailable = true;
     result.windowDays = windowDays;
     result.windowWage = windowWage;
     result.averageDailyWage = averageDailyWage;
@@ -339,10 +380,6 @@
     result.ordinaryDailyWage = ordinaryDailyWage;
     result.usedOrdinaryWage = usedOrdinaryWage;
     result.severancePay = Math.floor(severancePay);
-    result.eligible = workDays >= 365;
-    if (!result.eligible) {
-      result.reason = '계속근로기간이 1년(365일) 미만이면 법정 퇴직금 지급 대상이 아닙니다.';
-    }
     return result;
   }
 
@@ -440,6 +477,7 @@
     RATES: RATES,
     RATES_2026: RATES_2026,
     RATES_2027: RATES_2027,
+    ratesForPayMonth: ratesForPayMonth,
     TAX_BRACKETS: TAX_BRACKETS,
     LIMITS: LIMITS,
     LTC: LTC,
