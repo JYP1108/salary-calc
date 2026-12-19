@@ -30,7 +30,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233182f6'/%3E%3Ctext x='32' y='44' font-size='34' font-family='-apple-system,sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E1%84%80%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261219">
 
 <!-- Google AdSense (게시자 ID: pub-1098242508288731) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1098242508288731" crossorigin="anonymous"></script>
@@ -72,7 +72,7 @@
     {
       "@type": "Question",
       "name": "국민연금은 왜 월급의 4.75%보다 적게 나오나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "국민연금은 월급 전체가 아니라 기준소득월액에 요율을 곱합니다. 2026년 7월부터 2027년 6월까지 기준소득월액 상한은 659만원, 하한은 41만원입니다. 월 소득이 659만원을 넘으면 659만원까지만 보험료가 매겨져 실제 부담률이 4.75%보다 낮아집니다." }
+      "acceptedAnswer": { "@type": "Answer", "text": "국민연금은 월급 전체가 아니라 기준소득월액에 요율을 곱합니다. 2026년 1월부터 국민연금 보험료율은 총 9.5%(사업장 근로자 4.75%)입니다. 바뀌는 것은 7월의 기준소득월액 상·하한입니다. 2026년 1~6월은 40만~637만원, 2026년 7월~2027년 6월은 41만~659만원입니다. 기준소득월액이 낮거나 높으면 해당 기간의 하한 또는 상한을 적용합니다." }
     },
     {
       "@type": "Question",
@@ -82,7 +82,7 @@
     {
       "@type": "Question",
       "name": "퇴직금은 어떻게 계산하나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)입니다. 평균임금은 퇴직일 전 3개월(퇴직일에서 3개월 전날부터 퇴직일 전날까지, 89~92일) 임금총액을 그 기간의 총일수로 나눈 금액이며, 연간 상여금과 연차수당은 3/12을 더합니다. 평균임금이 통상임금보다 적으면 통상임금(월 통상임금 ÷ 209시간 × 8시간)을 평균임금으로 써서 계산합니다(근로기준법 제2조 제2항). 계속근로기간이 1년 이상이어야 법정 퇴직금 지급 대상입니다." }
+      "acceptedAnswer": { "@type": "Answer", "text": "퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)입니다. 평균임금은 퇴직일 전 3개월(퇴직일에서 3개월 전날부터 퇴직일 전날까지, 89~92일) 임금총액을 그 기간의 총일수로 나눈 금액이며, 연간 상여금과 연차수당은 3/12을 더합니다. 평균임금이 통상임금보다 적으면 통상임금을 씁니다(근로기준법 제2조 제2항). 월 209시간·1일 8시간은 주 40시간 전일제 예시입니다. 법정 지급 대상은 계속근로기간 1년 이상이며 4주 평균 주 소정근로시간 15시간 이상인 근로자입니다. 단시간·교대근무는 실제 약정 시간과 통상임금을 별도로 확인해야 합니다." }
     },
     {
       "@type": "Question",
@@ -141,7 +141,7 @@
 <main>
   <!-- 히어로 -->
   <section class="hero wrap">
-    <p class="eyebrow">2026년 요율 반영 · 기준일 2026. 11. 28.</p>
+    <p class="eyebrow">2026년 요율 반영 · 기준일 2026. 12. 19.</p>
     <h1>2026년 실수령액 계산기</h1>
     <p class="lede">
       국민연금 4.75%, 건강보험 3.595%, 장기요양 건보료의 13.14%, 고용보험 0.9%와
@@ -226,19 +226,20 @@
             </div>
 
             <div class="field">
-              <label for="rates-year">적용 연도</label>
-              <select id="rates-year" name="ratesYear">
-                <option value="2026" selected>2026년 (현행 확정 요율)</option>
-                <option value="2027">2027년 (국민연금 5.0%·장기요양 13.90%)</option>
+              <label for="pay-period">급여 기준월이 속한 기간</label>
+              <select id="pay-period" name="payPeriod" aria-describedby="pay-period-hint">
+                <option value="2026-01">2026년 1~6월</option>
+                <option value="2026-07" selected>2026년 7~12월</option>
+                <option value="2027-01">2027년 1~6월 (7월 이후 미지원)</option>
               </select>
-              <p class="hint" id="rates-year-hint">2026년 11월 기준 확정 요율</p>
+              <p class="hint" id="pay-period-hint">국민연금 근로자 4.75% · 기준소득월액 41만~659만원</p>
             </div>
           </form>
 
           <div class="result">
             <p class="result-label">세후 월 실수령액</p>
             <p class="result-value" role="status" aria-live="polite" aria-atomic="true"><span id="net-pay">0</span><span class="result-unit">원</span></p>
-            <p class="result-sub">연 실수령액 <strong id="net-pay-annual">0</strong>원</p>
+            <p class="result-sub">연 환산 <strong id="net-pay-annual">0</strong>원 (선택 기간 월액 × 12)</p>
 
             <div class="result-sum">
               <div>
@@ -285,8 +286,14 @@
             </div>
 
             <p class="result-note" id="net-note">
-              4대보험료 합계 <b id="ins-total">0</b>원 · 근로자 본인 부담분 기준
+              4대보험료 합계 <b id="ins-total">0</b>원 · 근로자 본인 부담분 기준<span id="net-pension-note"></span>
             </p>
+            <dl class="result-basis" aria-label="계산 근거">
+              <div><dt>적용 기간</dt><dd><span id="net-period">2026년 7~12월</span></dd></div>
+              <div><dt>산식·가정</dt><dd>세전 급여에서 4대보험·소득세·지방소득세를 뺍니다. 비과세액과 부양가족을 반영합니다. 국민연금은 추정 기준소득월액의 1,000원 미만, 보험료의 10원 미만을 버립니다. 소득세는 2026년 2월 개정 간이세액표 100%를 적용합니다.</dd></div>
+              <div><dt>공식 출처</dt><dd><a href="https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0038M0.do">국민연금공단 기준소득월액</a> · <a href="https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&amp;flSeq=169798151&amp;gubun=">근로소득 간이세액표</a></dd></div>
+              <div><dt>실제 차이</dt><dd>회사 신고 기준소득월액, 보험료 정산, 수당과 공제 항목에 따라 명세서와 다를 수 있습니다.</dd></div>
+            </dl>
           </div>
         </div>
       </div>
@@ -295,6 +302,7 @@
       <div class="panel" role="tabpanel" id="panel-sev" aria-labelledby="tab-sev" tabindex="0" hidden>
         <div class="panel-grid">
           <form class="form" id="sev-form" novalidate>
+            <p class="hint">법정 퇴직금은 계속근로 1년 이상이고 4주 평균 주 소정근로시간이 15시간 이상일 때 지급 대상입니다. 소정근로시간은 실제 근무시간이 아니라 근로계약으로 정한 시간입니다.</p>
             <div class="field-row">
               <div class="field">
                 <label for="sev-start">입사일</label>
@@ -306,6 +314,21 @@
                 <p class="hint">마지막 근무일의 다음 날</p>
               </div>
             </div>
+
+            <div class="field">
+              <label for="sev-pattern">근무 형태</label>
+              <select id="sev-pattern">
+                <option value="unknown" selected>선택 안 함 (시간 요건만 확인)</option>
+                <option value="full-time">주 40시간·1일 8시간 고정 전일제</option>
+                <option value="other">단시간·교대 등 (계약시간 일정)</option>
+                <option value="variable">근무 기간 중 계약시간 변경 또는 모름</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="sev-hours">4주 평균 주 소정근로시간 (시간)</label><input id="sev-hours" type="number" min="0" max="168" step="1" inputmode="numeric" aria-describedby="sev-hours-hint"></div>
+              <div class="field"><label for="sev-minutes">나머지 (분)</label><input id="sev-minutes" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-describedby="sev-hours-hint"></div>
+            </div>
+            <p class="hint" id="sev-hours-hint">계약시간이 일정했다면 시간과 분을 넣으세요. 15시간 미만은 비대상이고, 정확히 15시간은 시간 요건을 충족합니다.</p>
 
             <div class="field">
               <label for="sev-wage">최근 3개월 기준 월 임금</label>
@@ -337,10 +360,15 @@
           </form>
 
           <div class="result">
-            <p class="result-label">예상 퇴직금</p>
+            <p class="result-label" id="sev-status" role="status" aria-live="polite">판정 불가</p>
+            <div id="sev-amount" hidden>
+              <p class="result-label">예상 퇴직금</p>
             <p class="result-value" role="status" aria-live="polite" aria-atomic="true"><span id="sev-result">0</span><span class="result-unit">원</span></p>
             <p class="result-sub">세전 금액 · 퇴직소득세 별도</p>
 
+            </div>
+
+            <div id="sev-breakdown" hidden>
             <div class="result-sum">
               <div>
                 <span class="k">1일 평균임금(적용)</span>
@@ -359,7 +387,14 @@
               <div class="bd-row"><span class="bd-name">1일 통상임금</span><span class="bd-val"><b id="sev-ord">0</b>원</span></div>
             </div>
 
-            <p class="result-note" id="sev-note">퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</p>
+            </div>
+            <p class="result-note" id="sev-note" role="status" aria-live="polite">주 소정근로시간을 알려 주세요.</p>
+            <dl class="result-basis" aria-label="계산 근거">
+              <div><dt>적용 기간</dt><dd><span id="sev-period">입사일과 퇴직일을 입력해 주세요.</span> 자격은 계속근로 1년과 4주 평균 주 소정근로시간으로, 평균임금은 퇴직 전 3개월로 봅니다.</dd></div>
+              <div><dt>산식·가정</dt><dd>평균임금과 통상임금 중 큰 1일 금액 × 30일 × 재직일수 ÷ 365. 월 209시간(주 40시간과 유급주휴 8시간), 1일 8시간은 고정 전일제 예시에만 씁니다.</dd></div>
+              <div><dt>공식 출처</dt><dd><a href="https://www.law.go.kr/lsLinkProc.do?joNo=000400000&amp;lsNm=%EA%B7%BC%EB%A1%9C%EC%9E%90%ED%87%B4%EC%A7%81%EA%B8%89%EC%97%AC+%EB%B3%B4%EC%9E%A5%EB%B2%95&amp;mode=10">근로자퇴직급여 보장법 제4조</a> · <a href="https://moel.go.kr/retirementpayCal.do">고용노동부 퇴직금 계산기</a></dd></div>
+              <div><dt>실제 차이</dt><dd>단시간·교대, 근로시간 변경, 제외 기간 또는 실제 임금 항목에 따라 달라집니다. 이 계산기는 단시간·교대의 금액을 표시하지 않습니다.</dd></div>
+            </dl>
           </div>
         </div>
       </div>
@@ -442,6 +477,12 @@
             </div>
 
             <p class="result-note" id="lv-note">연차수당 = 통상시급 × 1일 소정근로시간 × 미사용 연차일수</p>
+            <dl class="result-basis" aria-label="계산 근거">
+              <div><dt>적용 기간</dt><dd><span id="lv-period">입사일과 기준일을 입력해 주세요.</span></dd></div>
+              <div><dt>산식·가정</dt><dd>통상시급 × 1일 소정근로시간 × 미사용 일수. 월 통상임금은 주 40시간 기준 월 209시간으로 나눈 참고값입니다.</dd></div>
+              <div><dt>공식 출처</dt><dd><a href="https://www.law.go.kr/법령/근로기준법">근로기준법 제60조·제61조</a></dd></div>
+              <div><dt>실제 차이</dt><dd>실제 약정시간, 출근율, 회사의 산정 기준과 연차 사용촉진에 따라 달라집니다. 단시간 근로자는 209시간을 그대로 적용하지 마세요.</dd></div>
+            </dl>
           </div>
         </div>
       </div>
@@ -524,7 +565,7 @@
     </div>
 
     <p class="fine">
-      적용 기준일 2026년 12월 13일(요율은 2026년 11월 28일 확인분과 같음). 국민연금 근로자 4.75%(기준소득월액 41만~659만원),
+      이 사례는 2026년 하반기 기준입니다. 국민연금 근로자 4.75%(기준소득월액 41만~659만원),
       건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%와 국세청 「근로소득 간이세액표」(소득세법 시행령 별표 2, 개정 2026. 2. 27.)를 적용했습니다.
       여기서 나오는 소득세는 매달 원천징수되는 금액이고, 연말정산에서 카드·의료비·교육비 공제를 더 받으면 돌려받는 금액이 달라집니다.
       그 차이는 <a href="/calc/tax-refund/">연말정산 환급액 계산기</a>에서 확인할 수 있습니다.
@@ -574,7 +615,7 @@
   <section class="wrap section" id="basis" aria-labelledby="basis-title">
     <h2 id="basis-title">2026년 계산 기준</h2>
     <p class="section-lede">
-      <strong>기준일 2026년 11월 28일.</strong> 아래 요율과 세법을 반영했습니다. 요율이 바뀌면 이 페이지도 함께 갱신합니다.
+      <strong>기준일 2026년 12월 19일.</strong> 아래 요율과 세법을 반영했습니다. 요율이 바뀌면 이 페이지도 함께 갱신합니다.
     </p>
 
     <div class="basis-grid">
@@ -582,7 +623,7 @@
         <h3>4대보험 (근로자 부담)</h3>
         <table class="mini-table">
           <tbody>
-            <tr><th scope="row">국민연금</th><td>4.75%</td><td class="muted">총 9.5%의 절반 · 기준소득월액 41만~659만원</td></tr>
+            <tr><th scope="row">국민연금</th><td>4.75%</td><td class="muted">2026년 1월부터 총 9.5%의 절반 · 1~6월 40만~637만원, 7~12월 41만~659만원</td></tr>
             <tr><th scope="row">건강보험</th><td>3.595%</td><td class="muted">총 7.19%의 절반</td></tr>
             <tr><th scope="row">장기요양</th><td>건보료의 13.14%</td><td class="muted">보수 대비 0.9448% · 2027년은 13.90%(0.9994%)</td></tr>
             <tr><th scope="row">고용보험</th><td>0.9%</td><td class="muted">실업급여분 · 고용안정분은 사업주 부담</td></tr>
@@ -619,7 +660,7 @@
     <ol class="change-list">
       <li>
         <strong>국민연금 보험료율 9% → 9.5%</strong>
-        <span>1998년 이후 첫 인상입니다. 근로자 부담이 4.5%에서 4.75%로 올라 월 급여 300만원 기준 월 7,500원이 늘었습니다. 2033년 13%까지 매년 0.5%p씩 오릅니다.</span>
+        <span>2026년 1월부터 적용된 1998년 이후 첫 인상입니다. 근로자 부담이 4.5%에서 4.75%로 올라 월 급여 300만원 기준 월 7,500원이 늘었습니다. 2033년 13%까지 매년 0.5%p씩 오릅니다.</span>
       </li>
       <li>
         <strong>건강보험료율 7.09% → 7.19%</strong>
@@ -664,7 +705,7 @@
 
     <details class="faq-item">
       <summary>국민연금은 왜 월급의 4.75%보다 적게 나오나요?</summary>
-      <p>국민연금은 월급 전체가 아니라 기준소득월액에 요율을 곱합니다. 2026년 7월부터 2027년 6월까지 기준소득월액 상한은 659만원, 하한은 41만원입니다. 월 소득이 659만원을 넘으면 659만원까지만 보험료가 매겨져 실제 부담률이 4.75%보다 낮아집니다.</p>
+      <p>국민연금은 월급 전체가 아니라 기준소득월액에 요율을 곱합니다. 2026년 1월부터 국민연금 보험료율은 총 9.5%(사업장 근로자 4.75%)입니다. 바뀌는 것은 7월의 기준소득월액 상·하한입니다. 2026년 1~6월은 40만~637만원, 2026년 7월~2027년 6월은 41만~659만원입니다. 기준소득월액이 낮거나 높으면 해당 기간의 하한 또는 상한을 적용합니다.</p>
     </details>
 
     <details class="faq-item">
@@ -674,7 +715,7 @@
 
     <details class="faq-item">
       <summary>퇴직금은 어떻게 계산하나요?</summary>
-      <p>퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)입니다. 평균임금은 퇴직일 전 3개월 임금총액을 그 기간의 총일수로 나눈 금액이고, 연간 상여금과 연차수당은 3/12을 더합니다. 여기서 평균임금이 통상임금보다 적으면 통상임금(월 통상임금 ÷ 209시간 × 8시간)을 평균임금으로 써서 계산합니다(근로기준법 제2조 제2항). 월 300만원을 받고 상여금이 없는 근로자가 1년을 일하면 3개월 임금총액 900만원을 90일로 나눈 1일 평균임금 10만원보다 1일 통상임금 11만 4,832원이 커서, 퇴직금은 344만 4,960원이 됩니다. 계속근로기간이 1년 이상이어야 법정 퇴직금 지급 대상입니다.</p>
+      <p>퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)입니다. 평균임금은 퇴직일 전 3개월 임금총액을 그 기간의 총일수로 나눈 금액이고, 연간 상여금과 연차수당은 3/12을 더합니다. 여기서 평균임금이 통상임금보다 적으면 통상임금(월 통상임금 ÷ 209시간 × 8시간)을 평균임금으로 써서 계산합니다(근로기준법 제2조 제2항). 예를 들어 주 40시간·1일 8시간의 전일제 근로자가 월 300만원을 받고 상여금 없이 1년을 일하면 3개월 임금총액 900만원을 90일로 나눈 1일 평균임금 10만원보다 1일 통상임금 11만 4,832원이 커서, 퇴직금은 344만 4,960원이 됩니다. 월 209시간·1일 8시간은 이 전일제 예시에만 적용합니다. 법정 지급 대상은 계속근로기간 1년 이상이며 4주 평균 주 소정근로시간 15시간 이상인 근로자입니다. 정확히 15시간이면 시간 요건을 충족합니다. 단시간·교대근무는 실제 약정 시간과 통상임금을 별도로 확인하세요.</p>
     </details>
 
     <details class="faq-item">
@@ -768,7 +809,7 @@
 </footer>
 
 <script src="assets/ltc-2026.js"></script>
-<script src="assets/calc.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/calc.js?v=20261219"></script>
+<script src="assets/app.js?v=20261219"></script>
 </body>
 </html>
