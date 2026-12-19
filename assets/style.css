@@ -1274,3 +1274,11 @@ table.case-table th[scope="row"] {
   white-space: normal;
   min-width: 6.5em;
 }
+
+/* 계산 결과 근거: 좁은 화면에서도 읽을 수 있게 짧은 두 열로 배치 */
+.result-basis { margin: 1rem 0 0; font-size: .84rem; line-height: 1.55; }
+.result-basis > div { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .55rem; padding: .5rem 0; border-top: 1px solid currentColor; border-color: #80808050; }
+.result-basis dt { font-weight: 650; white-space: nowrap; }
+.result-basis dd { margin: 0; overflow-wrap: anywhere; }
+.result-basis a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+#sev-amount[hidden], #sev-breakdown[hidden] { display: none; }

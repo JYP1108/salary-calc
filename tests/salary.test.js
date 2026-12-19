@@ -170,9 +170,23 @@ check('소득 0원', Calc.insurance(0, Calc.RATES_2026).total, 0);
 /* ------------------------------------------------------------------ *
  * 6) 퇴직금·연차수당
  * ------------------------------------------------------------------ */
+group('국민연금 적용기간 경계');
+var june30 = Calc.ratesForPayMonth('2026-06-30');
+var july1 = Calc.ratesForPayMonth('2026-07-01');
+check('6/30 적용 하한 400,000원', june30.pension.minBase, 400000);
+check('7/1 적용 하한 410,000원', july1.pension.minBase, 410000);
+check('6/30 적용 상한 6,370,000원', june30.pension.maxBase, 6370000);
+check('7/1 적용 상한 6,590,000원', july1.pension.maxBase, 6590000);
+[ [350000, 19000, 19470], [3000000, 142500, 142500], [8000000, 302570, 313020] ].forEach(function (row) {
+  check('6/30 월 ' + row[0] + '원 국민연금 공제액', Calc.netPay({monthlyGross: row[0], nonTaxable: 0, rates: june30}).insurance.pension, row[1]);
+  check('7/1 월 ' + row[0] + '원 국민연금 공제액', Calc.netPay({monthlyGross: row[0], nonTaxable: 0, rates: july1}).insurance.pension, row[2]);
+});
+check('2027년 7월 미지원', Calc.ratesForPayMonth('2027-07'), null);
+check('존재하지 않는 날짜 제외', Calc.ratesForPayMonth('2026-06-31'), null);
+
 group('퇴직금');
 
-var sev = Calc.severance({
+var sev = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time',
   startDate: '2021-01-01',
   endDate: '2026-01-01',
   monthlyWage: 3000000,
@@ -188,7 +202,7 @@ check('평균임금이 통상임금보다 작아 통상임금 적용', sev.usedO
 checkNear('퇴직금 = 통상임금 × 30 × 근속', sev.severancePay, 114832 * 30 * (1826 / 365), 1);
 
 // 사용자가 지적한 예시: 2025-03-01 입사, 2026-03-01 퇴직, 월 300만원
-var sevCase = Calc.severance({
+var sevCase = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time',
   startDate: '2025-03-01',
   endDate: '2026-03-01',
   monthlyWage: 3000000
@@ -198,8 +212,8 @@ check('1일 평균임금 100,000원', Math.round(sevCase.averageDailyWageBeforeA
 check('퇴직금 3,444,960원(344만원)', sevCase.severancePay, 3444960);
 
 // 고용노동부 퇴직금 계산기 예제(2017-09-16 퇴직, 92일, 평균임금 88,641원)와 같은 일수·금액인지
-var sevMoel = Calc.severance({
-  startDate: '2017-06-01',
+var sevMoel = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time',
+  startDate: '2014-10-01',
   endDate: '2017-09-16',
   monthlyWage: 2360000,
   annualBonus: 4000000,
@@ -209,7 +223,7 @@ check('고용노동부 예제 산정기간 92일', sevMoel.windowDays, 92);
 check('고용노동부 예제 1일 평균임금 88,641원', Math.round(sevMoel.averageDailyWageBeforeAdjust), 88641);
 
 // 상여금이 많아 평균임금이 통상임금보다 크면 평균임금을 그대로 쓴다
-var sevBonus = Calc.severance({
+var sevBonus = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time',
   startDate: '2025-03-01',
   endDate: '2026-03-01',
   monthlyWage: 3000000,
@@ -219,14 +233,23 @@ check('상여 1,200만원이면 평균임금이 더 큼', sevBonus.usedOrdinaryW
 check('퇴직금 4,000,000원(1일 133,333원 × 30)', sevBonus.severancePay, 4000000);
 
 // 월말 퇴직도 달력 3개월로 센다(2월 28일~5월 30일 92일)
-check('5월 31일 퇴직이면 92일', Calc.severance({ startDate: '2024-01-01', endDate: '2026-05-31', monthlyWage: 3000000 }).windowDays, 92);
+check('5월 31일 퇴직이면 92일', Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time', startDate: '2024-01-01', endDate: '2026-05-31', monthlyWage: 3000000 }).windowDays, 92);
 
 // 근속 3개월 미만이면 그 기간 전체를 산정기간으로 본다(근로기준법 제2조제1항제6호 후단)
-var sevTiny = Calc.severance({ startDate: '2026-01-01', endDate: '2026-03-01', monthlyWage: 3000000 });
-check('3개월 미만 근속은 입사일부터 센다', sevTiny.windowDays, 59);
+var sevTiny = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time', startDate: '2026-01-01', endDate: '2026-03-01', monthlyWage: 3000000 });
+check('3개월 미만 근속은 지급액을 표시하지 않음', sevTiny.severancePay, null);
 
-var sevShort = Calc.severance({ startDate: '2026-01-01', endDate: '2026-04-01', monthlyWage: 3000000 });
+var sevShort = Calc.severance({ weeklyMinutes: 40 * 60, workPattern: 'full-time', startDate: '2026-01-01', endDate: '2026-04-01', monthlyWage: 3000000 });
 check('1년 미만 지급 대상 아님', sevShort.eligible, false);
+
+var threshold = { startDate: '2025-12-01', endDate: '2026-12-01', monthlyWage: 3000000, workPattern: 'other' };
+var below = Calc.severance(Object.assign({}, threshold, { weeklyMinutes: 14 * 60 + 59 }));
+var exact = Calc.severance(Object.assign({}, threshold, { weeklyMinutes: 15 * 60 }));
+check('주 14:59는 법정 지급 비대상', below.eligible, false);
+check('정확히 주 15:00은 자격 충족', exact.eligible, true);
+check('주 15:00의 금액은 전일제 가정으로 표시하지 않음', exact.severancePay, null);
+check('주 소정근로시간 미입력은 판정 불가', Calc.severance(threshold).eligible, null);
+check('윤년을 낀 1주년 전날은 1년 미만', Calc.severance({startDate: '2023-03-01', endDate: '2024-02-29', weeklyMinutes: 900}).eligible, false);
 
 group('연차');
 
